@@ -97,6 +97,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      packages: read
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -119,6 +120,8 @@ jobs:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          # Lets the server pull this release; it expires together with this job.
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TRACKING_ENABLED: ${{ vars.ENABLE_SYSTEM_TRACKING_DEPLOY }}
         run: |-
           set -euo pipefail
@@ -130,7 +133,7 @@ jobs:
             image=$(cat "release/$app.txt")
             [[ "$image" =~ ^ghcr.io/[a-z0-9/._-]+@sha256:[a-f0-9]{64}$ ]]
             for attempt in 1 2 3; do
-              if ssh -T -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=12 "$DEPLOY_USER@$DEPLOY_HOST" "deploy $app $image"; then
+              if ssh -T -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=12 "$DEPLOY_USER@$DEPLOY_HOST" "deploy $app $image --registry-token-stdin" <<< "$REGISTRY_TOKEN"; then
                 break
               else
                 ssh_status=$?

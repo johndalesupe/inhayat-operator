@@ -270,11 +270,7 @@ export function OrderEditor({ order }: { order: OperatorOrder }) {
             />
           </div>
           <div className="editing-stack">
-            <DeliveryFields
-              value={delivery}
-              onChange={setDelivery}
-              allowOnline={order.paymentMethod !== "pod"}
-            />
+            <DeliveryFields value={delivery} onChange={setDelivery} />
             <FormPanel title="Izoh" icon={FileText}>
               <FormField label="Buyurtma izohi">
                 <textarea

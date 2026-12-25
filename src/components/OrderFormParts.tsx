@@ -22,10 +22,9 @@ import {
 } from "../hooks/useOperatorOrders";
 import {
   deliveryChoices,
-  deliveryLabel,
+  offerPrice,
   type DeliveryDraft,
 } from "../lib/delivery";
-import { formatPrice } from "../lib/format";
 
 export function FormPanel({
   title,
@@ -125,16 +124,14 @@ export function QuantityControl({
 export function DeliveryFields({
   value,
   onChange,
-  allowOnline = false,
 }: {
   value: DeliveryDraft;
   onChange: (next: DeliveryDraft) => void;
-  allowOnline?: boolean;
 }) {
   const regions = useOperatorRegions();
   const cities = useOperatorCities(value.regionId);
   const city = cities.data?.find((item) => item._id === value.cityId);
-  const choices = deliveryChoices(city, allowOnline);
+  const choices = deliveryChoices(city);
   const selected = choices.find((item) => item.type === value.deliveryType);
   return (
     <FormPanel title="Yetkazib berish" icon={Truck}>
@@ -198,7 +195,7 @@ export function DeliveryFields({
           <option value="">Tanlang</option>
           {choices.map((item) => (
             <option key={item.type} value={item.type}>
-              {deliveryLabel(item.type, city)} · {formatPrice(item.price)}
+              {item.title} · {offerPrice(item.price)}
             </option>
           ))}
         </select>
@@ -223,12 +220,14 @@ export function DeliveryFields({
       </FormField>
       {selected && (
         <p className="form-hint">
-          Yetkazish: {formatPrice(selected.price)}. Alohida to‘lanadi.
+          {selected.prepaid
+            ? "Buyurtma puli oldindan to‘lanadi: Click, Payme yoki admin orqali. To‘lov olinmaguncha jo‘natilmaydi, yetkazish haqini mijoz haydovchiga beradi."
+            : `Yetkazish: ${offerPrice(selected.price)}. Alohida to‘lanadi.`}
         </p>
       )}
       {city && !choices.length && (
         <p role="status" className="form-hint">
-          Bu hududda yetkazishda to‘lash usuli mavjud emas.
+          Bu hududga hozircha yetkazish usuli yo‘q.
         </p>
       )}
       {(regions.isError || cities.isError) && (

@@ -58,7 +58,24 @@ vi.mock("../src/hooks/useOperatorOrders", () => ({
   }),
   useOperatorCities: () => ({
     data: [
-      { _id: "city", name: { uz: "Chilonzor" }, price: { normalPrice: 15000 } },
+      {
+        _id: "city",
+        name: { uz: "Chilonzor" },
+        offers: [
+          {
+            type: "normal",
+            title: "Pochta: shahar markazi",
+            price: 15000,
+            prepaid: false,
+          },
+          {
+            type: "express",
+            title: "Viloyatlararo ekspress",
+            price: null,
+            prepaid: true,
+          },
+        ],
+      },
     ],
   }),
 }));

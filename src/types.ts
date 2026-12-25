@@ -19,9 +19,7 @@ export type PaginatedData<T> = {
 };
 
 export type OperatorStreamPermission =
-  | "leads"
-  | "pending_orders"
-  | "quick_form_orders";
+  "leads" | "pending_orders" | "quick_form_orders";
 
 export type OperatorProfile = {
   streamPermissions?: OperatorStreamPermission[];
@@ -98,7 +96,8 @@ export type OrderDelivery = {
     | "to_home"
     | "yandex"
     | "taxi_delivery";
-  provider?: "beepost" | "private_dp" | "yandex" | "same_day" | "legacy_taxi";
+  provider?:
+    "beepost" | "private_dp" | "yandex" | "same_day" | "taxi" | "legacy_taxi";
   price: number;
   address: string;
 };
@@ -113,35 +112,20 @@ export type DeliveryRegion = {
   isActive: boolean;
 };
 
-export type DeliveryCityPrice = {
-  normalPrice: number;
-  expressAvailable: boolean;
-  expressPrice: number | null;
-  toHomeAvailable?: boolean;
-  toHomePrice?: number | null;
-  yandexAvailable?: boolean;
-  beepostEnabled?: boolean;
-  beepostCustomerVisible?: boolean;
-  beepostCityCenterPrice?: number | null;
-  beepostToHomePrice?: number | null;
-  sameDayAvailable?: boolean;
-  sameDayPrice?: number | null;
-  sameDayRequiresPrepayment?: boolean;
-  privateDpEnabled?: boolean;
-  privateDpCustomerVisible?: boolean;
-  privateDpPrice?: number | null;
-  deliveryOptions?: Array<{
-    type: Exclude<
-      NonNullable<OperatorOrder["delivery"]>["type"],
-      "taxi_delivery"
-    >;
-    customerVisible: boolean;
-    titleUz: string;
-    titleRu: string;
-    descriptionUz: string;
-    descriptionRu: string;
-    sortOrder: number;
-  }>;
+/** One way to send an order to a city, as the backend offers it. */
+export type DeliveryOffer = {
+  type: Exclude<OrderDelivery["type"], "taxi_delivery">;
+  title: string;
+  titleRu: string;
+  description: string;
+  descriptionRu: string;
+  /** null: not part of the order, the driver names it and is paid for it. */
+  price: number | null;
+  payTo: "order" | "yandex" | "driver";
+  /** The goods are paid before the order is sent. */
+  prepaid: boolean;
+  needsAddress: boolean;
+  payments: Array<"pod" | "payme" | "click" | "admin">;
 };
 
 export type DeliveryCity = {
@@ -153,7 +137,7 @@ export type DeliveryCity = {
   };
   normalizedName: string;
   isActive: boolean;
-  price: DeliveryCityPrice;
+  offers: DeliveryOffer[];
 };
 
 export type OrderPayment = {
@@ -202,7 +186,7 @@ export type OperatorOrder = {
   totalAmount: number;
   itemsAmount: number;
   payment: OrderPayment | null;
-  paymentMethod: "pod" | "payme" | "click";
+  paymentMethod: "pod" | "payme" | "click" | "admin";
   paymentStatus:
     | "unpaid"
     | "pending"

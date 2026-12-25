@@ -1,4 +1,5 @@
 import type { DeliveryCity, OrderDelivery } from "../types";
+import { formatPrice } from "./format";
 
 export type DeliveryDraft = {
   regionId: string;
@@ -12,52 +13,38 @@ export const emptyDelivery: DeliveryDraft = {
   deliveryType: "",
   address: "",
 };
-export function deliveryLabel(
-  type: OrderDelivery["type"],
-  city?: DeliveryCity | null,
-) {
-  const custom = city?.price.deliveryOptions?.find(
-    (option) => option.type === type,
-  )?.titleUz;
-  return (
-    custom ||
-    {
-      normal: "Beepost — markaz",
-      to_home: "Beepost — uyga",
-      private_dp: "Xususiy yetkazish",
-      express: "Tezkor yetkazish",
-      yandex: "Yandex",
-      taxi_delivery: "Taksi",
-    }[type]
-  );
+
+type Sent = Pick<OrderDelivery, "type" | "provider">;
+
+/** The driver names the price and is paid by the customer. */
+export const byDriver = (delivery?: Sent | null) =>
+  delivery?.type === "yandex" ||
+  delivery?.type === "taxi_delivery" ||
+  (delivery?.type === "express" && delivery.provider === "taxi");
+
+export function deliveryLabel(delivery: Sent) {
+  if (delivery.type === "express" && delivery.provider === "taxi")
+    return "Viloyatlararo ekspress";
+  return {
+    normal: "Pochta: shahar markazi",
+    to_home: "Pochta: uyga",
+    private_dp: "Kuryer",
+    express: "Kuryer, shu kunning o‘zida",
+    yandex: "Yandex Delivery",
+    taxi_delivery: "Taksi",
+  }[delivery.type];
 }
-export function deliveryChoices(
-  city?: DeliveryCity | null,
-  allowOnline = false,
-) {
-  if (!city) return [];
-  const p = city.price;
-  const options: Array<{
-    type: OrderDelivery["type"];
-    price: number | null | undefined;
-  }> = [
-    { type: "normal", price: p.beepostCityCenterPrice ?? p.normalPrice },
-    { type: "to_home", price: p.beepostToHomePrice ?? p.toHomePrice },
-    { type: "private_dp", price: p.privateDpPrice },
-    {
-      type: "express",
-      price:
-        allowOnline || p.sameDayRequiresPrepayment === false
-          ? (p.sameDayPrice ?? p.expressPrice)
-          : null,
-    },
-    { type: "yandex", price: allowOnline && p.yandexAvailable ? 0 : null },
-  ];
-  return options.filter(
-    (option): option is { type: OrderDelivery["type"]; price: number } =>
-      option.price != null,
-  );
-}
+
+export const offerPrice = (price: number | null) =>
+  price === null ? "haydovchi aytadi" : formatPrice(price);
+
+export const deliveryPrice = (delivery?: OrderDelivery | null) =>
+  offerPrice(byDriver(delivery) ? null : (delivery?.price ?? 0));
+
+/** The ways of the backend for this city; nothing is worked out here. */
+export const deliveryChoices = (city?: DeliveryCity | null) =>
+  city?.offers ?? [];
+
 export function deliveryComplete(value: DeliveryDraft) {
   return Boolean(
     value.regionId &&

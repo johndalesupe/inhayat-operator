@@ -12,7 +12,7 @@ import {
 } from "@/src/components/OrderEditor";
 import { FormPanel } from "@/src/components/OrderFormParts";
 import { useOperatorOrder } from "@/src/hooks/useOperatorOrders";
-import { deliveryLabel } from "@/src/lib/delivery";
+import { deliveryLabel, deliveryPrice } from "@/src/lib/delivery";
 import { deliveryPlace, errorText, formatPrice } from "@/src/lib/format";
 import type { OperatorOrder } from "@/src/types";
 
@@ -73,7 +73,7 @@ export default function OrderDetailsPage() {
                   <strong>{deliveryPlace(order)}</strong>
                   <br />
                   {order.delivery
-                    ? deliveryLabel(order.delivery.type)
+                    ? deliveryLabel(order.delivery)
                     : "Belgilanmagan"}
                   <br />
                   {order.delivery?.address ||
@@ -81,8 +81,7 @@ export default function OrderDetailsPage() {
                     "Qabul punktidan olish"}
                 </p>
                 <p className="form-hint">
-                  Yetkazish: {formatPrice(order.delivery?.price ?? 0)} · alohida
-                  to‘lanadi
+                  Yetkazish: {deliveryPrice(order.delivery)} · alohida to‘lanadi
                 </p>
               </FormPanel>
               <FormPanel title="Hisob-kitob" icon={Receipt}>

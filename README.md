@@ -38,3 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Production on the VPS
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for image-only CI deployment, the dedicated Traefik network, and rollback.
+
+## Delivery
+
+The backend sends the ways of delivery with every city (`offers`): name, price, how they are paid. The panel only shows them (`src/lib/delivery.ts`). Yandex and the regional express are paid before they leave; the order waits until the payment is recorded in the CRM. Methods and prices are changed in the CRM.

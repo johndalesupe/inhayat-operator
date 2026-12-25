@@ -8,6 +8,7 @@ import {
   formatPrice,
   orderAge,
 } from "../lib/format";
+import { byDriver } from "../lib/delivery";
 import type { OperatorOrder } from "../types";
 import { OrderProgress, ProductPortrait } from "./OrderVisuals";
 
@@ -50,7 +51,9 @@ export function OrderCard({
       ? "Payme"
       : paymentMethod === "click"
         ? "Click"
-        : "Yetkazishda to'lov";
+        : paymentMethod === "admin"
+          ? "Admin orqali"
+          : "Yetkazishda to'lov";
   const paymentLabels: Record<OperatorOrder["paymentStatus"], string> = {
     unpaid: "To'lanmagan",
     pending: "To'lov kutilmoqda",
@@ -72,7 +75,7 @@ export function OrderCard({
         {isExpress && (
           <span className="work-kind work-kind--express">
             <Zap size={12} />
-            Tezkor
+            Ekspress
           </span>
         )}
         <span className="work-time">{orderAge(order)}</span>
@@ -164,14 +167,18 @@ export function OrderCard({
         <dl className="work-payment">
           {[
             ["Mahsulotlar", order.itemsAmount],
-            ["Yetkazish", deliveryPrice],
+            ["Yetkazish", byDriver(order.delivery) ? null : deliveryPrice],
             ["Jami", grossAmount],
             ["To'langan", paidAmount],
             ["Qolgan", remainingAmount],
           ].map(([label, value]) => (
             <div key={String(label)}>
               <dt>{label}</dt>
-              <dd>{formatPrice(Number(value))}</dd>
+              <dd>
+                {value === null
+                  ? "haydovchi aytadi"
+                  : formatPrice(Number(value))}
+              </dd>
             </div>
           ))}
         </dl>
